@@ -1,0 +1,24 @@
+{
+  "_comment": "Settings of the reported experiments. Used by `python -m response_curve reproduce`. Per-model hyperparameters (hidden sizes, learning rate, batch size, weight decay, k cap) are the defaults of training/train_backbones.py and training/train_lstm_compare.py.",
+  "exclude": "p161",
+  "split_seed": 0,
+  "n_folds": 5,
+  "seeds": 5,
+  "epochs": 100,
+  "input_days": 7,
+  "horizon": 3,
+  "lambda_c": 1.0,
+  "backbones": ["lstm", "gru", "transformer", "tcn"],
+  "heads": ["plain", "direct", "dynamics", "dyncons"],
+  "sensitivity": {
+    "backbone": "gru",
+    "heads": ["direct", "dyncons"],
+    "input_days": [3, 5, 14],
+    "horizon": [1, 5, 7]
+  },
+  "holdout": {
+    "n_train": 60,
+    "lstm_models": ["lstm_dynamics", "lstm_dyn_noC"],
+    "backbone_heads": ["plain", "dynamics"]
+  }
+}
