@@ -12,24 +12,36 @@ The experiments below reproduce the main analysis (person-level 5-fold cross-val
 
 ## Installation
 
-Run these commands from the repository root on Linux or macOS with Python 3.10 or later. Training runs on CPU.
+Run these commands from the repository root on Linux with Python 3.13. Training runs on CPU.
 
 ```sh
-python -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
 ## Data
 
-The participant data are not public because the raw logs contain identifiable information. Place the raw logs (a ZIP file with one CSV file per participant) at `data/raw_logs.zip`, then build the hourly dataset.
+The participant data are not publicly available because the raw logs contain identifiable information. They are available from the corresponding author on reasonable request. The code runs on any data set in the format below.
+
+Place the raw logs (a ZIP file with one CSV file per participant) at `data/raw_logs.zip`, then build the hourly dataset.
 
 ```sh
 python -m response_curve preprocess --raw data/raw_logs.zip --out data/processed
 python -m response_curve quality --raw data/raw_logs.zip --processed data/processed --out runs/quality
 ```
 
-Each CSV file needs the columns `timestamp_ms`, `screen_state` (`...SCREEN_ON` / `...SCREEN_OFF`), `top_app`, `intervention_yn`, and `device_id`. The first command writes `data/processed/dataset_1h.npz`, which holds `X` [participants, 35 days, 24 hours, 8 features], daily use `y`, validity masks, and days since intervention start. The second command runs the data reliability checks. Its intermediate file `runs/quality/audit/raw_audit.pkl` keeps raw values such as Bluetooth device names, so do not share it.
+Each CSV file needs the columns below. The file name gives the participant code (the part before the first `_`, for example `p001_device.csv` -> `p001`).
+
+| Column | Contents |
+| --- | --- |
+| `timestamp_ms` | Unix time in milliseconds (converted to Asia/Seoul local time) |
+| `screen_state` | Screen events ending in `SCREEN_ON` or `SCREEN_OFF` |
+| `top_app` | Foreground app (package or display name) |
+| `intervention_yn` | Intervention prompt flag; the first day with 1 is the intervention start |
+| `device_id` | Device identifier |
+
+The first command writes `data/processed/dataset_1h.npz` with `X` [participants, 35 days, 24 hours, 8 features: `usage_min, n_sessions, n_short_checks, hedonic_min, tod_sin, tod_cos, is_weekend, is_intervention`], daily use `y`, validity masks `X_mask` and `y_mask` (a valid day has at least 90% of the day logged), `t_intervention_day` (days since intervention start, negative before), and `participants`. If your data are already aggregated, any file with these arrays can be passed to `reproduce` with `--data`. The second command runs the data reliability checks. Its intermediate file `runs/quality/audit/raw_audit.pkl` keeps raw values such as Bluetooth device names, so do not share it.
 
 ## Quick start
 
