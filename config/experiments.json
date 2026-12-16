@@ -1,0 +1,33 @@
+{
+  "_comment": "Settings of the reported experiments. Used by `python -m response_curve reproduce`. Per-model hyperparameters (hidden sizes, learning rate, batch size, weight decay, k cap) are the defaults of training/train_backbones.py and training/train_lstm_compare.py.",
+  "exclude": "p161",
+  "split_seed": 0,
+  "n_folds": 5,
+  "seeds": 5,
+  "epochs": 100,
+  "input_days": 7,
+  "horizon": 3,
+  "lambda_c": 1.0,
+  "backbones": ["lstm", "gru", "transformer", "tcn"],
+  "heads": ["plain", "direct", "dynamics", "dyncons"],
+  "sensitivity": {
+    "backbone": "gru",
+    "heads": ["direct", "dyncons"],
+    "input_days": [3, 5, 14],
+    "horizon": [1, 5, 7],
+    "training_settings": {
+      "_comment": "One setting changed at a time from the defaults (lr 0.003, hidden 32, day hidden 16, lambda_c 1). Not tuning: checks that the conclusions hold.",
+      "lr0.001": {"heads": ["direct", "dyncons"], "args": ["--lr", "0.001"]},
+      "lr0.01": {"heads": ["direct", "dyncons"], "args": ["--lr", "0.01"]},
+      "hid16": {"heads": ["direct", "dyncons"], "args": ["--hidden", "16", "--day-hidden", "8"]},
+      "hid64": {"heads": ["direct", "dyncons"], "args": ["--hidden", "64", "--day-hidden", "32"]},
+      "lam0.3": {"heads": ["dyncons"], "args": ["--lambda-c", "0.3"]},
+      "lam3": {"heads": ["dyncons"], "args": ["--lambda-c", "3"]}
+    }
+  },
+  "holdout": {
+    "n_train": 60,
+    "lstm_models": ["lstm_dynamics", "lstm_dyn_noC"],
+    "backbone_heads": ["plain", "dynamics"]
+  }
+}
